@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+
+  retrain:
+    name: retrain and compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-train.txt
+      - name: Train from scratch into a scratch directory
+        env:
+          FRAUDSENSE_MODEL_DIR: /tmp/fresh-model
+        run: python -m training.train
+      - run: python -m scripts.compare_metrics /tmp/fresh-model
+
+  docker:
+    name: docker image smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fraudsense-ai .
+      - run: docker run -d --name fs -p 8501:8501 fraudsense-ai
+      - name: Wait for dashboard and API
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs localhost:8501/_stcore/health && docker exec fs python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health')"; then exit 0; fi
+            sleep 2
+          done
+          docker logs fs; exit 1
+      - name: Score a payment inside the container
+        run: |
+          docker exec fs python -c "
+          import json, urllib.request as u
+          body = json.dumps({'timestamp': '2026-07-01T02:15:00', 'customer_id': 'CUST-00042', 'amount_myr': 185000,
+                             'channel': 'mobile_app', 'beneficiary_id': 'BEN-NEW-CI', 'beneficiary_account_age_days': 9}).encode()
+          r = json.load(u.urlopen(u.Request('http://127.0.0.1:8000/api/score', body, {'Content-Type': 'application/json'})))
+          print(r['risk_score'], r['risk_level'], r['reasons'][0]['detail'])
+          assert r['risk_level'] == 'High'
+          "
+      - run: docker stats --no-stream fs
+      - if: always()
+        run: docker logs fs | tail -20
+
+  monitoring-stack:
+    name: compose stack (API, dashboard, Prometheus, Grafana)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Wait for API and generate traffic
+        run: |
+          for i in $(seq 1 60); do curl -fs localhost:8000/api/health && break; sleep 2; done
+          curl -fs -X POST localhost:8000/api/score/batch -F file=@data/samples/demo_batch.csv | head -c 300; echo
+          curl -fs localhost:8501/_stcore/health
+      - name: Prometheus scrapes the API
+        run: |
+          for i in $(seq 1 30); do
+            v=$(curl -fs 'localhost:9090/api/v1/query?query=sum(fraudsense_scored_transactions_total)' | python3 -c "import sys,json; r=json.load(sys.stdin)['data']['result']; print(r[0]['value'][1] if r else '')")
+            if [ -n "$v" ]; then echo "scored transactions seen by Prometheus: $v"; exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Grafana has the provisioned dashboard
+        run: |
+          for i in $(seq 1 30); do curl -fs localhost:3000/api/health && break; sleep 2; done
+          curl -fs 'localhost:3000/api/search?query=FraudSense' | tee /dev/stderr | grep -q fraudsense-ai
+      - if: always()
+        run: docker compose logs --tail 20

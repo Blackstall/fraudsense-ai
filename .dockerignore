@@ -1,0 +1,12 @@
+.venv
+mlruns
+mlartifacts
+data/transactions.csv.gz
+data/state
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.git
+docs
+tests
+.env

@@ -1,0 +1,9 @@
+# Render Blueprint: free Docker web service (dashboard on $PORT, API internal on 8000).
+services:
+  - type: web
+    name: fraudsense-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /_stcore/health
+    autoDeploy: true

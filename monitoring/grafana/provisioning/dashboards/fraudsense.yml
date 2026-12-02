@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: fraudsense
+    folder: FraudSense AI
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

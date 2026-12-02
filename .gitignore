@@ -1,0 +1,10 @@
+data/transactions.csv.gz
+data/state/
+mlruns/
+mlartifacts/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env

@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0+xgboost_shallow.e1f21ae4",
+  "model": "xgboost_shallow",
+  "params": {
+    "max_depth": 3,
+    "n_estimators": 300
+  },
+  "features": [
+    "log_amount",
+    "amount_vs_median_90d",
+    "amount_zscore_90d",
+    "is_round_amount",
+    "hour",
+    "is_night",
+    "is_weekend",
+    "channel_online_banking",
+    "channel_mobile_app",
+    "channel_host_to_host",
+    "channel_branch",
+    "channel_share_prior",
+    "log_customer_account_age",
+    "log_beneficiary_account_age",
+    "is_new_beneficiary",
+    "new_beneficiaries_24h",
+    "txn_count_1h",
+    "txn_count_24h",
+    "txn_count_7d",
+    "log_hours_since_last_txn",
+    "txn_count_90d"
+  ],
+  "thresholds": {
+    "medium": 0.039578,
+    "high": 0.242149
+  },
+  "trained_at": "2026-12-02T08:07:27Z",
+  "dataset_sha256_16": "e1f21ae4d49354fa",
+  "dataset_rows": 99236,
+  "seed": 20260101,
+  "library_versions": {
+    "xgboost": "2.1.3",
+    "scikit-learn": "1.6.0",
+    "pandas": "2.2.3",
+    "numpy": "2.2.1",
+    "python": "3.12.10"
+  }
+}
