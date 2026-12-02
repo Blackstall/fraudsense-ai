@@ -26,12 +26,11 @@ left, right = st.columns(2)
 with left:
     st.subheader("Daily payments", divider="gray")
     st.altair_chart(
-        alt.Chart(daily).mark_bar(color="#36557a").encode(
+        alt.Chart(daily).mark_bar(color="#254A78").encode(
             x=alt.X("day:T", title=None), y=alt.Y("transactions:Q", title="Payments"),
             tooltip=["day:T", "transactions:Q", alt.Tooltip("value_myr:Q", format=",.0f", title="Value (RM)")],
         ).properties(height=260),
-        use_container_width=True,
-    )
+        use_container_width=True, theme=None)
 with right:
     st.subheader("Daily alerts by risk level", divider="gray")
     long = daily.assign(Medium=daily["alerts"] - daily["high"], High=daily["high"])[["day", "Medium", "High"]].melt(
@@ -43,8 +42,7 @@ with right:
                             legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["day:T", "level:N", alt.Tooltip("count:Q", title="alerts")],
         ).properties(height=260),
-        use_container_width=True,
-    )
+        use_container_width=True, theme=None)
 
 left, right = st.columns(2)
 with left:
@@ -53,13 +51,12 @@ with left:
     ch["alert_rate"] = ch["alerts"] / ch["transactions"]
     ch["channel"] = ch["channel"].str.replace("_", " ")
     st.altair_chart(
-        alt.Chart(ch).mark_bar(color="#36557a").encode(
+        alt.Chart(ch).mark_bar(color="#254A78").encode(
             x=alt.X("alert_rate:Q", axis=alt.Axis(format="%"), title="Share of payments alerted"),
             y=alt.Y("channel:N", sort="-x", title=None),
             tooltip=["channel", "transactions", "alerts", alt.Tooltip("alert_rate:Q", format=".2%")],
         ).properties(height=200),
-        use_container_width=True,
-    )
+        use_container_width=True, theme=None)
 with right:
     st.subheader("Customers with most alerts", divider="gray")
     top = pd.DataFrame(ov["top_customers"]).rename(columns={

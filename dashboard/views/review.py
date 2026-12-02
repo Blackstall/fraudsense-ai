@@ -33,7 +33,7 @@ with left:
     st.markdown(f"### Alert #{a['alert_id']} {badge(a['risk_level'])}", unsafe_allow_html=True)
     st.markdown(f"`{a['transaction_id']}` · {a['customer_id']} → {a['beneficiary_id']} · **{money(a['amount_myr'])}** · "
                 f"{a['channel'].replace('_', ' ')} · {a['timestamp']}")
-    st.altair_chart(reasons_chart(a["reasons"]), use_container_width=True)
+    st.altair_chart(reasons_chart(a["reasons"]), use_container_width=True, theme=None)
 with right:
     st.markdown("### Decision")
     if a["status"] != "open":

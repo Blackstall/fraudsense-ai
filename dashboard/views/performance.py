@@ -38,9 +38,9 @@ st.subheader("Confusion matrices at the operating thresholds", divider="gray")
 th = m["thresholds"]
 c1, c2 = st.columns(2)
 c1.markdown(f"**Medium or High** (risk score >= {th['medium'] * 100:.1f}): everything sent to review")
-c1.altair_chart(confusion(t["at_medium"]["confusion_matrix"], ""), use_container_width=True)
+c1.altair_chart(confusion(t["at_medium"]["confusion_matrix"], ""), use_container_width=True, theme=None)
 c2.markdown(f"**High only** (risk score >= {th['high'] * 100:.1f}): priority alerts")
-c2.altair_chart(confusion(t["at_high"]["confusion_matrix"], ""), use_container_width=True)
+c2.altair_chart(confusion(t["at_high"]["confusion_matrix"], ""), use_container_width=True, theme=None)
 st.caption(f"Threshold policy (validation month): High = {m['threshold_policy']['high']}; "
            f"Medium = {m['threshold_policy']['medium']}.")
 
@@ -56,19 +56,19 @@ k[2].metric("False alerts", f"{int(row['fp']):,}")
 k[3].metric("Precision", f"{row['precision']:.2f}")
 k[4].metric("Recall", f"{row['recall']:.2f}")
 long = sweep.assign(score=sweep["threshold"] * 100).melt(id_vars="score", value_vars=["precision", "recall"], var_name="metric")
-rule = alt.Chart(pd.DataFrame({"score": [choice]})).mark_rule(color="#b42318", strokeDash=[4, 3]).encode(x="score:Q")
+rule = alt.Chart(pd.DataFrame({"score": [choice]})).mark_rule(color="#9B2C2C", strokeDash=[4, 3]).encode(x="score:Q")
 st.altair_chart((alt.Chart(long).mark_line(point=False).encode(
     x=alt.X("score:Q", title="Threshold (risk score)"), y=alt.Y("value:Q", title=None, scale=alt.Scale(domain=[0, 1])),
-    color=alt.Color("metric:N", scale=alt.Scale(range=["#36557a", "#a15c00"]), legend=alt.Legend(orient="bottom", title=None)),
-) + rule).properties(height=260), use_container_width=True)
+    color=alt.Color("metric:N", scale=alt.Scale(range=["#254A78", "#8A5A12"]), legend=alt.Legend(orient="bottom", title=None)),
+) + rule).properties(height=260), use_container_width=True, theme=None)
 
 c1, c2 = st.columns(2)
 with c1:
     st.subheader("Precision-recall curve", divider="gray")
     pr = pd.DataFrame(t["curves"]["pr"], columns=["recall", "precision"])
-    st.altair_chart(alt.Chart(pr).mark_line(color="#36557a").encode(
+    st.altair_chart(alt.Chart(pr).mark_line(color="#254A78").encode(
         x=alt.X("recall:Q", scale=alt.Scale(domain=[0, 1])), y=alt.Y("precision:Q", scale=alt.Scale(domain=[0, 1])),
-    ).properties(height=280), use_container_width=True)
+    ).properties(height=280), use_container_width=True, theme=None)
 with c2:
     st.subheader("Score distribution by class", divider="gray")
     h = t["score_histogram"]
@@ -77,10 +77,10 @@ with c2:
     st.altair_chart(alt.Chart(hist[hist["payments"] > 0]).mark_bar(opacity=0.85).encode(
         x=alt.X("bin:O", title="Risk score bin (lower edge)", sort=None),
         y=alt.Y("payments:Q", scale=alt.Scale(type="symlog"), title="Payments (symlog scale)"),
-        color=alt.Color("class:N", scale=alt.Scale(domain=["Legitimate", "Fraud"], range=["#8aa1b9", "#b42318"]),
+        color=alt.Color("class:N", scale=alt.Scale(domain=["Legitimate", "Fraud"], range=["#A9B1BA", "#9B2C2C"]),
                         legend=alt.Legend(orient="bottom", title=None)),
         xOffset="class:N",
-    ).properties(height=280), use_container_width=True)
+    ).properties(height=280), use_container_width=True, theme=None)
 
 c1, c2 = st.columns(2)
 with c1:
@@ -94,10 +94,10 @@ with c1:
 with c2:
     st.subheader("Global feature influence", divider="gray")
     fi = pd.DataFrame(m["feature_importance"]).head(12)
-    st.altair_chart(alt.Chart(fi).mark_bar(color="#36557a").encode(
+    st.altair_chart(alt.Chart(fi).mark_bar(color="#254A78").encode(
         x=alt.X("mean_abs_contribution:Q", title="Mean |TreeSHAP contribution| (log-odds)"),
         y=alt.Y("feature:N", sort="-x", title=None),
-    ).properties(height=320), use_container_width=True)
+    ).properties(height=320), use_container_width=True, theme=None)
 
 st.subheader("Candidate models", divider="gray")
 rows = [{"model": n.replace("_", " "), "val PR-AUC": r["valid"]["pr_auc"], "test PR-AUC": r["test"]["pr_auc"],

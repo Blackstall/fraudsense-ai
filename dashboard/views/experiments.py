@@ -20,12 +20,12 @@ param_cols = [c for c in runs.columns if c.startswith("params.")]
 candidates = runs[runs["metrics.val_pr_auc"].notna()].copy()
 
 st.subheader("Validation PR-AUC by run", divider="gray")
-st.altair_chart(alt.Chart(candidates).mark_bar(color="#36557a").encode(
+st.altair_chart(alt.Chart(candidates).mark_bar(color="#254A78").encode(
     x=alt.X("metrics.val_pr_auc:Q", title="Validation PR-AUC", scale=alt.Scale(zero=False)),
     y=alt.Y("run:N", sort="-x", title=None),
     tooltip=["run", alt.Tooltip("metrics.val_pr_auc:Q", format=".4f"), alt.Tooltip("metrics.val_roc_auc:Q", format=".4f"),
              alt.Tooltip("metrics.train_seconds:Q", format=".2f")],
-).properties(height=240), use_container_width=True)
+).properties(height=240), use_container_width=True, theme=None)
 
 st.subheader("Runs", divider="gray")
 show = runs[["run", "start_time", *sorted(metric_cols), *sorted(param_cols)]].copy()

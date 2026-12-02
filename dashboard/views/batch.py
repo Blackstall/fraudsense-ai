@@ -60,12 +60,12 @@ if content:
         st.altair_chart(alt.Chart(lv).mark_bar().encode(
             x=alt.X("level:N", sort=["Low", "Medium", "High"], title=None), y="payments:Q",
             color=alt.Color("level:N", scale=LEVEL_SCALE, legend=None), tooltip=["level", "payments"],
-        ).properties(height=260), use_container_width=True)
+        ).properties(height=260), use_container_width=True, theme=None)
     with right:
         st.subheader("Score distribution", divider="gray")
-        st.altair_chart(alt.Chart(rows).mark_bar(color="#36557a").encode(
+        st.altair_chart(alt.Chart(rows).mark_bar(color="#254A78").encode(
             x=alt.X("risk_score:Q", bin=alt.Bin(step=5), title="Risk score"), y=alt.Y("count():Q", title="Payments"),
-        ).properties(height=260), use_container_width=True)
+        ).properties(height=260), use_container_width=True, theme=None)
 
     st.subheader("Results (highest risk first)", divider="gray")
     table = rows.sort_values("risk_score", ascending=False)[

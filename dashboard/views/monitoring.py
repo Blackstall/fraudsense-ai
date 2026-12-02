@@ -24,8 +24,8 @@ with c1:
 with c2:
     st.subheader("Scored by source", divider="gray")
     src = pd.DataFrame({"source": list(sc["by_source"]), "transactions": list(sc["by_source"].values())})
-    st.altair_chart(alt.Chart(src).mark_bar(color="#36557a").encode(
-        x="transactions:Q", y=alt.Y("source:N", sort="-x", title=None)).properties(height=180), use_container_width=True)
+    st.altair_chart(alt.Chart(src).mark_bar(color="#254A78").encode(
+        x="transactions:Q", y=alt.Y("source:N", sort="-x", title=None)).properties(height=180), use_container_width=True, theme=None)
 
 st.subheader("Data drift (PSI vs training data)", divider="gray")
 drift = mon["drift"]
@@ -35,10 +35,10 @@ if drift["features"]:
     st.altair_chart(alt.Chart(d.head(15)).mark_bar().encode(
         x=alt.X("psi:Q", title="PSI"), y=alt.Y("feature:N", sort="-x", title=None),
         color=alt.Color("status:N", scale=alt.Scale(domain=["stable", "moderate", "significant"],
-                                                    range=["#2f6f4f", "#a15c00", "#b42318"]),
+                                                    range=["#2F6B4F", "#8A5A12", "#9B2C2C"]),
                         legend=alt.Legend(orient="bottom", title=None)),
         tooltip=["feature", alt.Tooltip("psi:Q", format=".3f"), "status"],
-    ).properties(height=26 * min(15, len(d)) + 40), use_container_width=True)
+    ).properties(height=26 * min(15, len(d)) + 40), use_container_width=True, theme=None)
     st.caption("Try it: score demo_batch_shifted.csv on the Batch Analysis page, then return here.")
 
 st.subheader("Audit log", divider="gray")
