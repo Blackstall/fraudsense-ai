@@ -298,7 +298,7 @@ age, and amount vs the customer's 90-day median.
 |---|---|
 | Single payment | p50 48 ms, p95 50 ms (n = 40) |
 | Batch scoring | 250 rows 0.34 s · 1,000 rows 0.63 s · 5,000 rows 1.44 s (median of 3) |
-| Reproducibility | Retraining from scratch gives an identical dataset hash and metrics; CI repeats this on Linux |
+| Reproducibility | Retraining on the same platform reproduces the dataset hash and metrics exactly. On Linux CI the generated data differs slightly (floating-point differences across platforms, so a different hash), and the retrained model's metrics stay within tolerance: test PR-AUC 0.966 vs 0.965 committed |
 
 **How to read these numbers.** The data is synthetic, and its fraud patterns are cleaner than real
 fraud, so PR-AUC 0.96 is **not** a claim about real-world performance. What carries over is the method:

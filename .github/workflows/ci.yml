@@ -68,11 +68,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build
-      - name: Wait for API and generate traffic
+      - name: Wait for API and dashboard, then generate traffic
         run: |
-          for i in $(seq 1 60); do curl -fs localhost:8000/api/health && break; sleep 2; done
-          curl -fs -X POST localhost:8000/api/score/batch -F file=@data/samples/demo_batch.csv | head -c 300; echo
-          curl -fs localhost:8501/_stcore/health
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -fs localhost:8000/api/health >/dev/null && curl -fs localhost:8501/_stcore/health >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          [ "$ready" = 1 ] || { docker compose ps; exit 1; }
+          curl -fs -X POST localhost:8000/api/score/batch -F file=@data/samples/demo_batch.csv -o batch.json
+          python3 -c "import json; print(json.load(open('batch.json'))['summary'])"
       - name: Prometheus scrapes the API
         run: |
           for i in $(seq 1 30); do
