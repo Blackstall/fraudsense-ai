@@ -89,6 +89,6 @@ jobs:
       - name: Grafana has the provisioned dashboard
         run: |
           for i in $(seq 1 30); do curl -fs localhost:3000/api/health && break; sleep 2; done
-          curl -fs 'localhost:3000/api/search?query=FraudSense' | tee /dev/stderr | grep -q fraudsense-ai
+          curl -fs 'localhost:3000/api/search?query=FraudSense' | tee /dev/stderr | grep -q '"uid":"fraudsense-ai"'
       - if: always()
         run: docker compose logs --tail 20
